@@ -8,7 +8,7 @@ export interface Audiobook {
   price_cents: number;
   currency: string;
   zip_key: string;
-  status: 'pending' | 'ready' | 'published' | 'failed';
+  status: "pending" | "ready" | "published" | "failed";
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -27,8 +27,14 @@ export interface ProcessingEvent {
   id: string;
   audiobook_id: string;
   audiobook_file_id?: string;
-  stage: 'upload' | 'unpack' | 'transcription_request' | 'transcription_webhook' | 'ai_summary' | 'publish';
-  outcome: 'started' | 'success' | 'failed';
+  stage:
+    | "upload"
+    | "unpack"
+    | "transcription_request"
+    | "transcription_webhook"
+    | "ai_summary"
+    | "publish";
+  outcome: "started" | "success" | "failed";
   message: string;
   error_json?: Record<string, unknown>;
   metadata_json?: Record<string, unknown>;
@@ -39,7 +45,7 @@ export interface ProcessingEvent {
 export interface User {
   id: string;
   clerk_user_id: string;
-  role: 'admin' | 'user';
+  role: "admin" | "user";
   created_at: string;
 }
 
@@ -59,7 +65,7 @@ export interface Cart {
 export interface Order {
   id: string;
   user_id: string;
-  status: 'pending' | 'completed' | 'cancelled';
+  status: "pending" | "completed" | "cancelled";
   total_cents: number;
   currency: string;
   created_at: string;
@@ -126,15 +132,27 @@ export interface ApiError {
 
 // Upload status tracking
 export interface UploadProgress {
-  status: 'idle' | 'uploading' | 'processing' | 'complete' | 'error';
+  status: "idle" | "uploading" | "processing" | "complete" | "error";
   progress: number;
   message: string;
 }
 
 // Processing status for admin dashboard
 export interface ProcessingStatus {
-  stage: ProcessingEvent['stage'];
-  status: ProcessingEvent['outcome'];
+  stage: ProcessingEvent["stage"];
+  status: ProcessingEvent["outcome"];
   message: string;
   timestamp: string;
+}
+
+// Upload presigned URL response
+export interface PresignedUploadResponse {
+  upload_url: string;
+  file_key: string;
+}
+
+// Processing status response
+export interface ProcessingStatusResponse {
+  status: string;
+  events: ProcessingEvent[];
 }

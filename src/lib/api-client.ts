@@ -1,6 +1,5 @@
 import { useAuth } from "@clerk/nextjs";
 import {
-  ApiResponse,
   ApiError,
   PaginatedResponse,
   Audiobook,
@@ -45,7 +44,7 @@ export function useApiClient() {
   const request = async <T>(
     endpoint: string,
     options: RequestInit = {},
-  ): Promise<ApiResponse<T>> => {
+  ): Promise<T> => {
     const url = `${baseUrl}${endpoint}`;
     const headers = await getAuthHeaders();
 
@@ -92,24 +91,18 @@ export function useApiClient() {
   };
 
   // Generic CRUD methods
-  const get = async <T>(endpoint: string): Promise<ApiResponse<T>> => {
+  const get = async <T>(endpoint: string): Promise<T> => {
     return request<T>(endpoint, { method: "GET" });
   };
 
-  const post = async <T>(
-    endpoint: string,
-    data: unknown,
-  ): Promise<ApiResponse<T>> => {
+  const post = async <T>(endpoint: string, data: unknown): Promise<T> => {
     return request<T>(endpoint, {
       method: "POST",
       body: JSON.stringify(data),
     });
   };
 
-  const put = async <T>(
-    endpoint: string,
-    data: unknown,
-  ): Promise<ApiResponse<T>> => {
+  const put = async <T>(endpoint: string, data: unknown): Promise<T> => {
     return request<T>(endpoint, {
       method: "PUT",
       body: JSON.stringify(data),
@@ -125,7 +118,7 @@ export function useApiClient() {
     endpoint: string,
     file: File,
     metadata: Record<string, string | number>,
-  ): Promise<ApiResponse<T>> => {
+  ): Promise<T> => {
     const url = `${baseUrl}${endpoint}`;
     const headers = await getAuthHeaders();
 
@@ -188,12 +181,12 @@ export function useApiClient() {
 
       const endpoint = `/api/audiobooks${searchParams.toString() ? `?${searchParams}` : ""}`;
       const response = await get<PaginatedResponse<Audiobook>>(endpoint);
-      return response.data;
+      return response;
     },
 
     getById: async (id: string): Promise<AudiobookWithFiles> => {
       const response = await get<AudiobookWithFiles>(`/api/audiobooks/${id}`);
-      return response.data;
+      return response;
     },
 
     upload: async (
@@ -210,7 +203,7 @@ export function useApiClient() {
         file,
         metadata,
       );
-      return response.data;
+      return response;
     },
 
     update: async (
@@ -218,7 +211,7 @@ export function useApiClient() {
       data: Partial<Audiobook>,
     ): Promise<Audiobook> => {
       const response = await put<Audiobook>(`/api/audiobooks/${id}`, data);
-      return response.data;
+      return response;
     },
 
     publish: async (id: string): Promise<Audiobook> => {
@@ -226,7 +219,7 @@ export function useApiClient() {
         `/api/audiobooks/${id}/publish`,
         {},
       );
-      return response.data;
+      return response;
     },
 
     unpublish: async (id: string): Promise<Audiobook> => {
@@ -234,7 +227,7 @@ export function useApiClient() {
         `/api/audiobooks/${id}/unpublish`,
         {},
       );
-      return response.data;
+      return response;
     },
 
     getProcessingEvents: async (
@@ -243,7 +236,7 @@ export function useApiClient() {
       const response = await get<ProcessingEvent[]>(
         `/api/audiobooks/${audiobookId}/events`,
       );
-      return response.data;
+      return response;
     },
 
     getDownloadUrl: async (
@@ -252,7 +245,7 @@ export function useApiClient() {
       const response = await get<{ download_url: string }>(
         `/api/audiobooks/${audiobookId}/download`,
       );
-      return response.data;
+      return response;
     },
 
     getTranscriptUrl: async (
@@ -261,7 +254,7 @@ export function useApiClient() {
       const response = await get<{ transcript_url: string }>(
         `/api/audiobooks/${audiobookId}/transcript`,
       );
-      return response.data;
+      return response;
     },
   };
 
@@ -269,14 +262,14 @@ export function useApiClient() {
   const users = {
     getCurrent: async (): Promise<User> => {
       const response = await get<User>("/api/users/me");
-      return response.data;
+      return response;
     },
 
     sync: async (clerkUserId: string): Promise<User> => {
       const response = await post<User>("/api/users/sync", {
         clerk_user_id: clerkUserId,
       });
-      return response.data;
+      return response;
     },
   };
 
@@ -284,7 +277,7 @@ export function useApiClient() {
   const cart = {
     get: async (): Promise<CartItemWithBook[]> => {
       const response = await get<CartItemWithBook[]>("/api/cart");
-      return response.data;
+      return response;
     },
 
     add: async (
@@ -295,7 +288,7 @@ export function useApiClient() {
         audiobook_id: audiobookId,
         quantity,
       });
-      return response.data;
+      return response;
     },
 
     remove: async (audiobookId: string): Promise<void> => {
@@ -309,7 +302,7 @@ export function useApiClient() {
       const response = await put<CartItem>(`/api/cart/update/${audiobookId}`, {
         quantity,
       });
-      return response.data;
+      return response;
     },
 
     clear: async (): Promise<void> => {
@@ -321,17 +314,17 @@ export function useApiClient() {
   const orders = {
     checkout: async (): Promise<Order> => {
       const response = await post<Order>("/api/orders/checkout", {});
-      return response.data;
+      return response;
     },
 
     getAll: async (): Promise<Order[]> => {
       const response = await get<Order[]>("/api/orders");
-      return response.data;
+      return response;
     },
 
     getById: async (id: string): Promise<Order> => {
       const response = await get<Order>(`/api/orders/${id}`);
-      return response.data;
+      return response;
     },
   };
 
