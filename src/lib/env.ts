@@ -32,7 +32,7 @@ const defaultValues: Partial<EnvConfig> = {
   NEXT_PUBLIC_APP_URL: 'http://localhost:3000',
 };
 
-// Required environment variables
+// Required environment variables (only check in production)
 const requiredEnvVars: Array<keyof EnvConfig> = [
   'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
   'NEXT_PUBLIC_API_BASE_URL',
@@ -42,19 +42,21 @@ const requiredEnvVars: Array<keyof EnvConfig> = [
 function validateEnv(): EnvConfig {
   const env = process.env as Record<string, string | undefined>;
 
-  // Check for required variables
-  const missing = requiredEnvVars.filter(key => !env[key]);
-  if (missing.length > 0) {
-    throw new Error(
-      `Missing required environment variables: ${missing.join(', ')}\n` +
-      'Please check your .env.local file or deployment configuration.'
-    );
+  // Only strictly validate in production, be lenient in development
+  if (process.env.NODE_ENV === 'production') {
+    const missing = requiredEnvVars.filter(key => !env[key]);
+    if (missing.length > 0) {
+      throw new Error(
+        `Missing required environment variables: ${missing.join(', ')}\n` +
+        'Please check your .env.local file or deployment configuration.'
+      );
+    }
   }
 
   // Build validated config with defaults
   const config: EnvConfig = {
-    // Required variables
-    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY!,
+    // Variables with defaults (fallback to demo values in development)
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_demo_key',
     CLERK_SECRET_KEY: env.CLERK_SECRET_KEY || '',
 
     // Variables with defaults
@@ -72,8 +74,8 @@ function validateEnv(): EnvConfig {
     NEXT_PUBLIC_DEBUG_MODE: env.NEXT_PUBLIC_DEBUG_MODE,
   };
 
-  // Additional validation
-  if (!config.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY.startsWith('pk_')) {
+  // Additional validation (only in production with real keys)
+  if (process.env.NODE_ENV === 'production' && config.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY !== 'pk_test_demo_key' && !config.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY.startsWith('pk_')) {
     throw new Error('NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY must start with "pk_"');
   }
 

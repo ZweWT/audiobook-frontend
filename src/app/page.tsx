@@ -1,56 +1,17 @@
 "use client";
 
-import { useUser } from "@clerk/nextjs";
-import { SignInButton, SignUpButton } from "@clerk/nextjs";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useLoginRedirectPath } from "@/hooks/useUserRole";
-import { ROUTES } from "@/constants";
-
-export const dynamic = "force-dynamic";
+import Link from "next/link";
+import { SignInButton, SignUpButton, SignedIn, SignedOut, useUser } from "@clerk/nextjs";
 
 export default function Home() {
-  const { isSignedIn, isLoaded } = useUser();
-  const router = useRouter();
-  const redirectPath = useLoginRedirectPath();
-
-  useEffect(() => {
-    // Only redirect after user data is loaded to prevent flash
-    if (isLoaded && isSignedIn && redirectPath) {
-      router.push(redirectPath);
-    }
-  }, [isLoaded, isSignedIn, redirectPath, router]);
-
-  // Show loading state while checking authentication
-  if (!isLoaded) {
-    return (
-      <div className="container mx-auto px-4 py-16">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="animate-pulse">
-            <div className="h-12 bg-gray-200 rounded mb-4"></div>
-            <div className="h-4 bg-gray-200 rounded mb-8 max-w-2xl mx-auto"></div>
-            <div className="grid md:grid-cols-3 gap-6">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-32 bg-gray-200 rounded"></div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Don't render content if user is signed in (will redirect)
-  if (isSignedIn) {
-    return null;
+  // Add error handling for Clerk
+  let user;
+  try {
+    const userData = useUser();
+    user = userData.user;
+  } catch (error) {
+    console.error('Clerk useUser error:', error);
+    user = null;
   }
 
   return (
@@ -61,7 +22,7 @@ export default function Home() {
           <h1 className="text-4xl md:text-6xl font-bold mb-6">
             AI-Powered Audiobook Platform
           </h1>
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
             Discover, purchase, and enjoy audiobooks with AI-generated
             transcriptions. Upload, process, and sell your own audiobooks with
             our intelligent platform.
@@ -70,59 +31,85 @@ export default function Home() {
 
         {/* Features Grid */}
         <div className="grid md:grid-cols-3 gap-6 mb-12">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">AI Transcription</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CardDescription>
-                Automatic transcription of audiobooks using advanced AI
-                technology for better accessibility.
-              </CardDescription>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Easy Upload</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CardDescription>
-                Simple ZIP file upload with automated processing and AI-powered
-                summary generation.
-              </CardDescription>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Secure Downloads</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CardDescription>
-                Secure, time-limited download links for purchased audiobooks and
-                transcriptions.
-              </CardDescription>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Authentication Section */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <SignInButton mode="modal">
-              <Button size="lg">Sign In</Button>
-            </SignInButton>
-            <SignUpButton mode="modal">
-              <Button variant="outline" size="lg">
-                Create Account
-              </Button>
-            </SignUpButton>
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <h3 className="text-lg font-semibold mb-3">AI Transcription</h3>
+            <p className="text-gray-600 text-sm">
+              Automatic transcription of audiobooks using advanced AI
+              technology for better accessibility.
+            </p>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Sign in with Google or create an account to get started
-          </p>
+
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <h3 className="text-lg font-semibold mb-3">Easy Upload</h3>
+            <p className="text-gray-600 text-sm">
+              Simple ZIP file upload with automated processing and AI-powered
+              summary generation.
+            </p>
+          </div>
+
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <h3 className="text-lg font-semibold mb-3">Secure Downloads</h3>
+            <p className="text-gray-600 text-sm">
+              Secure, time-limited download links for purchased audiobooks and
+              transcriptions.
+            </p>
+          </div>
         </div>
+
+        {/* Call to Action */}
+        <SignedOut>
+          <div className="space-y-4">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              Get Started Today
+            </h2>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <SignInButton mode="modal">
+                <button className="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                  Sign In
+                </button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button className="bg-gray-600 text-white px-8 py-3 rounded-lg hover:bg-gray-700 transition-colors">
+                  Create Account
+                </button>
+              </SignUpButton>
+            </div>
+            <p className="text-sm text-gray-500">
+              Sign in with Google or create an account to get started
+            </p>
+          </div>
+        </SignedOut>
+
+        <SignedIn>
+          <div className="space-y-4">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              Welcome back, {user?.firstName}!
+            </h2>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                href="/audiobooks"
+                className="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                Browse Audiobooks
+              </Link>
+              <Link
+                href="/cart"
+                className="bg-gray-600 text-white px-8 py-3 rounded-lg hover:bg-gray-700 transition-colors"
+              >
+                Shopping Cart
+              </Link>
+              <Link
+                href="/library"
+                className="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition-colors"
+              >
+                My Library
+              </Link>
+            </div>
+            <p className="text-sm text-gray-500">
+              Enjoy browsing, purchasing, and listening to audiobooks
+            </p>
+          </div>
+        </SignedIn>
       </div>
     </div>
   );
